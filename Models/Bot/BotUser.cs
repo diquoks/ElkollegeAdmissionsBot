@@ -1,5 +1,6 @@
 using MaxUser = Max.Bot.Types.User;
 using TelegramUser = Telegram.BotAPI.AvailableTypes.User;
+using TelegramBotInfo = Telegram.BotAPI.AvailableTypes.BotFullInfo;
 
 namespace ElkollegeAdmissionsBot.Models.Bot;
 
@@ -27,6 +28,14 @@ public record BotUser
         Username = user.Username,
         FirstName = user.FirstName,
         LastName = user.LastName
+    };
+
+    public static BotUser FromTelegramBotInfo(TelegramBotInfo user) => new()
+    {
+        Id = user.Id,
+        Username = user.Username,
+        FirstName = user.FirstName,
+        LastName = null
     };
 
     public string FullName => !string.IsNullOrWhiteSpace(LastName) ? $"{FirstName} {LastName}" : FirstName;

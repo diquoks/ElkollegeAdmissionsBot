@@ -10,7 +10,7 @@ namespace ElkollegeAdmissionsBot.Services.Telegram;
 public partial class TelegramBotClient
 {
     public async Task<BotUser> GetMeAsync(CancellationToken cancellationToken = default) =>
-        BotUser.FromTelegram(await Implementation.GetMeAsync(cancellationToken));
+        BotUser.FromTelegramBotInfo(await Implementation.GetMeAsync(cancellationToken));
 
     public async Task SetMyCommandsAsync(BotCommand[] commands, CancellationToken cancellationToken = default) =>
         await Implementation.SetMyCommandsAsync(
