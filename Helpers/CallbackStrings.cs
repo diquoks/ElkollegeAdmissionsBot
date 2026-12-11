@@ -18,6 +18,15 @@ public static class CallbackStrings
     public const string AskCustomQuestion =
         "ask_custom_question";
 
+    public const string CheckCustomQuestion =
+        "check_custom_question";
+
+    public const string CustomQuestionSection =
+        "custom_question_section";
+
+    public const string SendCustomQuestion =
+        "send_custom_question";
+
     public const string BlockUser =
         "block_user";
 
@@ -35,6 +44,15 @@ public static class CallbackStrings
 
     public static string AskCustomQuestionCallback =>
         BuildCallback(AskCustomQuestion);
+
+    public static string CheckCustomQuestionCallback =>
+        BuildCallback(CheckCustomQuestion);
+
+    public static string CustomQuestionSectionCallback(string sectionKey) =>
+        BuildCallback(CustomQuestionSection, sectionKey);
+
+    public static string SendCustomQuestionCallback =>
+        BuildCallback(SendCustomQuestion);
 
     public static string BlockUserCallback(long targetUserId, BotMessengerType messengerType) =>
         BuildCallback(BlockUser, targetUserId, (int)messengerType);

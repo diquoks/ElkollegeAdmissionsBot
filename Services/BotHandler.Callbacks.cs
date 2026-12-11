@@ -26,12 +26,27 @@ public partial class BotHandler
             }
             case [CallbackStrings.Section, var faqTopicKey, var faqSectionKey]:
             {
-                await HandleSectionCallbackAsync(callbackQuery, faqTopicKey, faqSectionKey, cancellationToken);
+                await HandleSectionCallbackAsync(callbackQuery, faqTopicKey, faqSectionKey, false, cancellationToken);
                 break;
             }
             case [CallbackStrings.AskCustomQuestion]:
             {
                 await HandleAskCustomQuestionCallbackAsync(callbackQuery, cancellationToken);
+                break;
+            }
+            case [CallbackStrings.CheckCustomQuestion]:
+            {
+                await HandleCheckCustomQuestionCallbackAsync(callbackQuery, cancellationToken);
+                break;
+            }
+            case [CallbackStrings.CustomQuestionSection, var faqSectionKey]:
+            {
+                await HandleSectionCallbackAsync(callbackQuery, string.Empty, faqSectionKey, true, cancellationToken);
+                break;
+            }
+            case [CallbackStrings.SendCustomQuestion]:
+            {
+                await HandleSendCustomQuestionCallbackAsync(callbackQuery, cancellationToken);
                 break;
             }
             case [CallbackStrings.BlockUser, var targetUserIdString, var targetMessengerTypeString]
@@ -62,11 +77,10 @@ public partial class BotHandler
 
         await client.EditMessageTextAsync(
             chatId: callbackQuery.ChatId,
-            messageId: callbackQuery.MessageId,
+            messageId: callbackQuery.Message.Id,
             menu: BotMenus.Start(
                 botName: _botUser.FullName,
-                faqTopics: faqProvider.Faq.Topics,
-                withCustomQuestionButton: !(interconnectionService.IsInAdminGroup(callbackQuery) || state.IsBlocked)),
+                faqTopics: faqProvider.Faq.Topics),
             cancellationToken: cancellationToken);
 
         await databaseManager.UpsertStateAsync(
@@ -82,44 +96,33 @@ public partial class BotHandler
         if (faqTopic is null)
             return;
 
-        var state = await databaseManager.GetStateAsync(
-            userId: callbackQuery.From.Id,
-            messengerType: callbackQuery.MessengerType,
-            cancellationToken: cancellationToken);
-
         await client.EditMessageTextAsync(
             chatId: callbackQuery.ChatId,
-            messageId: callbackQuery.MessageId,
+            messageId: callbackQuery.Message.Id,
             menu: BotMenus.Topic(
                 faqTopic: faqTopic,
                 faqTopicKey: faqTopicKey,
                 faqSections: faqProvider.Faq.Sections
                     .Where(pair => faqTopic.Sections.Contains(pair.Key))
-                    .ToDictionary(),
-                withCustomQuestionButton: !(interconnectionService.IsInAdminGroup(callbackQuery) || state.IsBlocked)),
+                    .ToDictionary()),
             cancellationToken: cancellationToken);
     }
 
     private async Task HandleSectionCallbackAsync(BotCallbackQuery callbackQuery, string faqTopicKey,
-        string faqSectionKey, CancellationToken cancellationToken = default)
+        string faqSectionKey, bool isCustomQuestion, CancellationToken cancellationToken = default)
     {
         var faqSection = faqProvider.Faq.Sections.GetValueOrDefault(faqSectionKey);
 
         if (faqSection is null)
             return;
 
-        var state = await databaseManager.GetStateAsync(
-            userId: callbackQuery.From.Id,
-            messengerType: callbackQuery.MessengerType,
-            cancellationToken: cancellationToken);
-
         await client.EditMessageTextAsync(
             chatId: callbackQuery.ChatId,
-            messageId: callbackQuery.MessageId,
+            messageId: callbackQuery.Message.Id,
             menu: BotMenus.Section(
                 faqSection: faqSection,
                 faqTopicKey: faqTopicKey,
-                withCustomQuestionButton: !(interconnectionService.IsInAdminGroup(callbackQuery) || state.IsBlocked)),
+                isCustomQuestion: isCustomQuestion),
             cancellationToken: cancellationToken);
     }
 
@@ -131,9 +134,6 @@ public partial class BotHandler
             messengerType: callbackQuery.MessengerType,
             cancellationToken: cancellationToken);
 
-        if (state.IsBlocked)
-            return;
-
         state.Type = StateType.CustomQuestion;
 
         await client.SendMessageAsync(
@@ -143,6 +143,45 @@ public partial class BotHandler
 
         await databaseManager.UpsertStateAsync(
             state: state,
+            cancellationToken: cancellationToken);
+    }
+
+    private async Task HandleCheckCustomQuestionCallbackAsync(BotCallbackQuery callbackQuery,
+        CancellationToken cancellationToken = default)
+    {
+        var state = await databaseManager.GetStateAsync(
+            userId: callbackQuery.From.Id,
+            messengerType: callbackQuery.MessengerType,
+            cancellationToken: cancellationToken);
+
+        await client.EditMessageTextAsync(
+            chatId: callbackQuery.ChatId,
+            messageId: callbackQuery.Message.Id,
+            menu: BotMenus.CheckCustomQuestion(
+                faqSections: faqProvider.FindMatchingSections(callbackQuery.Message.LinkedMessage!.Text),
+                withSendButton: !(interconnectionService.IsInAdminGroup(callbackQuery) || state.IsBlocked)),
+            cancellationToken: cancellationToken);
+    }
+
+    private async Task HandleSendCustomQuestionCallbackAsync(BotCallbackQuery callbackQuery,
+        CancellationToken cancellationToken = default)
+    {
+        var state = await databaseManager.GetStateAsync(
+            userId: callbackQuery.From.Id,
+            messengerType: callbackQuery.MessengerType,
+            cancellationToken: cancellationToken);
+
+        if (state.IsBlocked)
+            return;
+
+        await interconnectionService.ForwardToAdminGroupAsync(
+            originalMessage: callbackQuery.Message.LinkedMessage!,
+            cancellationToken: cancellationToken);
+
+        await client.SendReplyAsync(
+            chatId: callbackQuery.ChatId,
+            messageId: callbackQuery.Message.LinkedMessage!.Id,
+            menu: BotMenus.CustomQuestionAsked,
             cancellationToken: cancellationToken);
     }
 
@@ -158,7 +197,7 @@ public partial class BotHandler
         {
             await client.SendReplyAsync(
                 chatId: callbackQuery.ChatId,
-                messageId: callbackQuery.MessageId,
+                messageId: callbackQuery.Message.Id,
                 menu: BotMenus.UserAlreadyBlocked(callbackQuery.From),
                 cancellationToken: cancellationToken);
             return;
@@ -168,7 +207,7 @@ public partial class BotHandler
 
         await client.SendReplyAsync(
             chatId: callbackQuery.ChatId,
-            messageId: callbackQuery.MessageId,
+            messageId: callbackQuery.Message.Id,
             menu: BotMenus.UserBlockedSuccessfully(callbackQuery.From),
             cancellationToken: cancellationToken);
 

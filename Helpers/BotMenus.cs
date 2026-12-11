@@ -18,8 +18,7 @@ public static class BotMenus
             .Append(BotButtons.WriteCustomQuestion)
             .Build());
 
-    public static BotMenu Start(string botName, IReadOnlyDictionary<string, FrequentlyAskedTopic> faqTopics,
-        bool withCustomQuestionButton)
+    public static BotMenu Start(string botName, IReadOnlyDictionary<string, FrequentlyAskedTopic> faqTopics)
     {
         var keyboardBuilder = new BotKeyboardBuilder();
 
@@ -30,16 +29,14 @@ public static class BotMenus
                     .AppendRow()
                     .Append(BotButtons.Topic(pair.Value.Title, pair.Key));
 
-            if (withCustomQuestionButton)
-                keyboardBuilder
-                    .AppendRow()
-                    .Append(BotButtons.EllipsisJustAnswer);
-        }
-
-        if (withCustomQuestionButton)
             keyboardBuilder
                 .AppendRow()
-                .Append(BotButtons.AskCustomQuestion);
+                .Append(BotButtons.EllipsisJustAnswer);
+        }
+
+        keyboardBuilder
+            .AppendRow()
+            .Append(BotButtons.AskCustomQuestion);
 
         return new BotMenu(
             $"""
@@ -53,7 +50,7 @@ public static class BotMenus
     }
 
     public static BotMenu Topic(FrequentlyAskedTopic faqTopic, string faqTopicKey,
-        IReadOnlyDictionary<string, FrequentlyAskedSection> faqSections, bool withCustomQuestionButton)
+        IReadOnlyDictionary<string, FrequentlyAskedSection> faqSections)
     {
         var keyboardBuilder = new BotKeyboardBuilder();
 
@@ -69,12 +66,9 @@ public static class BotMenus
                 .Append(BotButtons.EllipsisJustAnswer);
         }
 
-        if (withCustomQuestionButton)
-            keyboardBuilder
-                .AppendRow()
-                .Append(BotButtons.TopicCustomQuestion);
-
         keyboardBuilder
+            .AppendRow()
+            .Append(BotButtons.TopicCustomQuestion)
             .AppendRow()
             .Append(BotButtons.BackTo(CallbackStrings.StartCallback));
 
@@ -88,7 +82,7 @@ public static class BotMenus
             keyboardBuilder.Build());
     }
 
-    public static BotMenu Section(FrequentlyAskedSection faqSection, string faqTopicKey, bool withCustomQuestionButton)
+    public static BotMenu Section(FrequentlyAskedSection faqSection, string faqTopicKey, bool isCustomQuestion)
     {
         var keyboardBuilder = new BotKeyboardBuilder();
 
@@ -104,14 +98,16 @@ public static class BotMenus
                 .Append(BotButtons.EllipsisJustAnswer);
         }
 
-        if (withCustomQuestionButton)
+        if (isCustomQuestion)
             keyboardBuilder
                 .AppendRow()
-                .Append(BotButtons.SectionCustomQuestion);
-
-        keyboardBuilder
-            .AppendRow()
-            .Append(BotButtons.BackTo(CallbackStrings.TopicCallback(faqTopicKey)));
+                .Append(BotButtons.BackTo(CallbackStrings.CheckCustomQuestionCallback));
+        else
+            keyboardBuilder
+                .AppendRow()
+                .Append(BotButtons.SectionCustomQuestion)
+                .AppendRow()
+                .Append(BotButtons.BackTo(CallbackStrings.TopicCallback(faqTopicKey)));
 
         return new BotMenu(
             $"""
@@ -127,6 +123,32 @@ public static class BotMenus
         new BotKeyboardBuilder()
             .Append(BotButtons.CancelTo(CallbackStrings.StartCallback))
             .Build());
+
+    public static BotMenu CheckCustomQuestion(IReadOnlyDictionary<string, FrequentlyAskedSection> faqSections,
+        bool withSendButton)
+    {
+        var keyboardBuilder = new BotKeyboardBuilder();
+
+        foreach (var pair in faqSections)
+            keyboardBuilder
+                .AppendRow()
+                .Append(BotButtons.CustomQuestionSection(pair.Value.Title, pair.Key));
+
+        if (withSendButton)
+            keyboardBuilder
+                .AppendRow()
+                .Append(BotButtons.EllipsisJustAnswer)
+                .AppendRow()
+                .Append(BotButtons.SendCustomQuestion);
+
+        return new BotMenu(
+            """
+            <b>Возможно у меня уже есть ответ на ваш вопрос!</b>
+
+            Попробуйте выбрать нужную тему из списка ниже:
+            """,
+            keyboardBuilder.Build());
+    }
 
     public static BotMenu CustomQuestionAsked => new(
         """

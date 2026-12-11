@@ -34,23 +34,32 @@ public partial class BotHandler
     private async Task HandleCustomQuestionMessageAsync(BotMessage message, DatabaseState state,
         CancellationToken cancellationToken = default)
     {
-        if (state.IsBlocked)
-        {
-            state.ResetType();
-            return;
-        }
-
-        await interconnectionService.ForwardToAdminGroupAsync(
-            originalMessage: message,
-            cancellationToken: cancellationToken);
-
         state.ResetType();
 
-        await client.SendReplyAsync(
-            chatId: message.ChatId,
-            messageId: message.Id,
-            menu: BotMenus.CustomQuestionAsked,
-            cancellationToken: cancellationToken);
+        var faqSections = faqProvider.FindMatchingSections(message.Text);
+
+        if (faqSections.Count > 0)
+        {
+            await client.SendReplyAsync(
+                chatId: message.ChatId,
+                messageId: message.Id,
+                menu: BotMenus.CheckCustomQuestion(
+                    faqSections: faqSections,
+                    withSendButton: !(interconnectionService.IsInAdminGroup(message) || state.IsBlocked)),
+                cancellationToken: cancellationToken);
+        }
+        else if (!state.IsBlocked)
+        {
+            await interconnectionService.ForwardToAdminGroupAsync(
+                originalMessage: message,
+                cancellationToken: cancellationToken);
+
+            await client.SendReplyAsync(
+                chatId: message.ChatId,
+                messageId: message.Id,
+                menu: BotMenus.CustomQuestionAsked,
+                cancellationToken: cancellationToken);
+        }
 
         await databaseManager.UpsertStateAsync(
             state: state,
@@ -60,7 +69,7 @@ public partial class BotHandler
     private async Task HandleDefaultMessageAsync(BotMessage message,
         CancellationToken cancellationToken = default)
     {
-        if (!interconnectionService.IsInAdminGroup(message) || message.LinkedMessageId is null)
+        if (!interconnectionService.IsInAdminGroup(message) || message.LinkedMessage?.Id is null)
         {
             await client.SendReplyAsync(
                 chatId: message.ChatId,
@@ -71,7 +80,7 @@ public partial class BotHandler
         }
 
         var databaseMessage = await databaseManager.GetMessageAsync(
-            id: message.LinkedMessageId,
+            id: message.LinkedMessage.Id,
             cancellationToken: cancellationToken);
 
         if (databaseMessage is null)

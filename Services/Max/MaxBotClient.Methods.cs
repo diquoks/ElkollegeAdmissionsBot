@@ -29,22 +29,6 @@ public partial class MaxBotClient
             messageId: messageId,
             cancellationToken: cancellationToken);
 
-    private async Task<BotMessage> InternalSendMessageAsync(long chatId, BotMenu menu, string? messageId = null,
-        CancellationToken cancellationToken = default) =>
-        BotMessage.FromMax(
-            await Implementation.Messages.SendMessageAsync(
-                request: new SendMessageRequest
-                {
-                    Text = menu.Text,
-                    Attachments = menu.Keyboard is not null ? [AttachmentRequest.Keyboard(menu.Keyboard.ToMax())] : [],
-                    Link = messageId is not null
-                        ? new NewMessageLink { Type = MessageLinkType.Reply, Id = messageId }
-                        : null,
-                    Format = TextFormat.Html
-                },
-                chatId: chatId,
-                cancellationToken: cancellationToken));
-
     public async Task EditMessageTextAsync(long chatId, string messageId, BotMenu menu,
         CancellationToken cancellationToken = default)
     {
@@ -73,4 +57,20 @@ public partial class MaxBotClient
     public async Task AnswerCallbackQueryAsync(string callbackQueryId, CancellationToken cancellationToken = default)
     {
     }
+
+    private async Task<BotMessage> InternalSendMessageAsync(long chatId, BotMenu menu, string? messageId = null,
+        CancellationToken cancellationToken = default) =>
+        BotMessage.FromMax(
+            await Implementation.Messages.SendMessageAsync(
+                request: new SendMessageRequest
+                {
+                    Text = menu.Text,
+                    Attachments = menu.Keyboard is not null ? [AttachmentRequest.Keyboard(menu.Keyboard.ToMax())] : [],
+                    Link = messageId is not null
+                        ? new NewMessageLink { Type = MessageLinkType.Reply, Id = messageId }
+                        : null,
+                    Format = TextFormat.Html
+                },
+                chatId: chatId,
+                cancellationToken: cancellationToken));
 }

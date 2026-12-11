@@ -12,9 +12,11 @@ public record DatabaseState
 
     public bool IsBlocked { get; private set; }
 
-    public void ResetType() => Type = StateType.Empty;
+    public void ResetType() =>
+        Type = StateType.Empty;
 
-    public void BlockUser() => IsBlocked = true;
+    public void BlockUser() =>
+        IsBlocked = true;
 }
 
 public enum StateType

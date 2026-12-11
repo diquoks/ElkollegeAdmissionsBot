@@ -1,4 +1,5 @@
 using MaxMessage = Max.Bot.Types.Message;
+using MaxLinkedMessage = Max.Bot.Types.LinkedMessage;
 using TelegramMessage = Telegram.BotAPI.AvailableTypes.Message;
 
 namespace ElkollegeAdmissionsBot.Models.Bot;
@@ -9,7 +10,7 @@ public record BotMessage : BotUpdate
 
     public required string Text { get; init; }
 
-    public required string? LinkedMessageId { get; init; }
+    public required BotMessage? LinkedMessage { get; init; }
 
     public static BotMessage FromMax(MaxMessage message) => new()
     {
@@ -18,7 +19,19 @@ public record BotMessage : BotUpdate
         ChatId = message.Recipient.ChatId!.Value,
         From = BotUser.FromMax(message.Sender!),
         Text = message.Text!,
-        LinkedMessageId = message.Link?.Mid
+        LinkedMessage = message.Link is not null
+            ? FromMaxLinkedMessage(message.Link)
+            : null
+    };
+
+    private static BotMessage FromMaxLinkedMessage(MaxLinkedMessage linkedMessage) => new()
+    {
+        Id = linkedMessage.Mid,
+        MessengerType = BotMessengerType.Max,
+        ChatId = linkedMessage.ChatId!.Value,
+        From = BotUser.FromMax(linkedMessage.Sender!),
+        Text = linkedMessage.Text!,
+        LinkedMessage = null
     };
 
     public static BotMessage FromTelegram(TelegramMessage message) => new()
@@ -28,6 +41,8 @@ public record BotMessage : BotUpdate
         ChatId = message.Chat.Id,
         From = BotUser.FromTelegram(message.From!),
         Text = message.Text!,
-        LinkedMessageId = message.ReplyToMessage?.MessageId.ToString()
+        LinkedMessage = message.ReplyToMessage is not null
+            ? FromTelegram(message.ReplyToMessage)
+            : null
     };
 }

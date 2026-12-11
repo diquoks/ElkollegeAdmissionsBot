@@ -33,17 +33,6 @@ public partial class TelegramBotClient
             messageId: int.Parse(messageId),
             cancellationToken: cancellationToken);
 
-    private async Task<BotMessage> InternalSendMessageAsync(long chatId, BotMenu menu, int? messageId = null,
-        CancellationToken cancellationToken = default) =>
-        BotMessage.FromTelegram(
-            await Implementation.SendMessageAsync(
-                chatId: chatId,
-                text: menu.Text,
-                parseMode: FormatStyles.HTML,
-                replyParameters: messageId is not null ? new ReplyParameters { MessageId = messageId } : null,
-                replyMarkup: menu.Keyboard?.ToTelegram(),
-                cancellationToken: cancellationToken));
-
     public async Task EditMessageTextAsync(long chatId, string messageId, BotMenu menu,
         CancellationToken cancellationToken = default)
     {
@@ -70,4 +59,15 @@ public partial class TelegramBotClient
         await Implementation.AnswerCallbackQueryAsync(
             callbackQueryId: callbackQueryId,
             cancellationToken: cancellationToken);
+
+    private async Task<BotMessage> InternalSendMessageAsync(long chatId, BotMenu menu, int? messageId = null,
+        CancellationToken cancellationToken = default) =>
+        BotMessage.FromTelegram(
+            await Implementation.SendMessageAsync(
+                chatId: chatId,
+                text: menu.Text,
+                parseMode: FormatStyles.HTML,
+                replyParameters: messageId is not null ? new ReplyParameters { MessageId = messageId } : null,
+                replyMarkup: menu.Keyboard?.ToTelegram(),
+                cancellationToken: cancellationToken));
 }
