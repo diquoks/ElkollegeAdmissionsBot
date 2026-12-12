@@ -9,7 +9,7 @@ public partial class BotHandler
     public async Task OnCommandAsync(BotMessage message, string commandName,
         CancellationToken cancellationToken = default)
     {
-        logger.LogBotMessage(message);
+        logger.LogBotInteraction(message);
 
         switch (commandName)
         {

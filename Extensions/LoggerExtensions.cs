@@ -6,10 +6,10 @@ public static class LoggerExtensions
 {
     extension(ILogger logger)
     {
-        public void LogBotMessage(BotMessage message) =>
+        public void LogBotInteraction(BotMessage message) =>
             logger.InternalLogBotInteraction(message.From, $"\"{message.Text}\"", new { message.ChatId });
 
-        public void LogBotCallbackQuery(BotCallbackQuery callbackQuery) =>
+        public void LogBotInteraction(BotCallbackQuery callbackQuery) =>
             logger.InternalLogBotInteraction(callbackQuery.From, callbackQuery.Data, new { callbackQuery.ChatId });
 
         public void LogBotInteraction(BotUser user, string interaction, long chatId) =>

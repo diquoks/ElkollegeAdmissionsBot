@@ -9,7 +9,7 @@ public partial class BotHandler
 {
     public async Task OnMessageAsync(BotMessage message, CancellationToken cancellationToken = default)
     {
-        logger.LogBotMessage(message);
+        logger.LogBotInteraction(message);
 
         var state = await databaseManager.GetStateAsync(
             userId: message.From.Id,

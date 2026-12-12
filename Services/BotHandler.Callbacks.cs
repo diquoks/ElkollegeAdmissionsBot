@@ -10,7 +10,7 @@ public partial class BotHandler
     public async Task OnCallbackQueryAsync(BotCallbackQuery callbackQuery,
         CancellationToken cancellationToken = default)
     {
-        logger.LogBotCallbackQuery(callbackQuery);
+        logger.LogBotInteraction(callbackQuery);
 
         switch (callbackQuery.Data.Split(CallbackStrings.CallbackSeparator))
         {
