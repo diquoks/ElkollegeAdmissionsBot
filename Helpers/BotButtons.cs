@@ -41,6 +41,13 @@ public static class BotButtons
         "Отправить вопрос",
         CallbackStrings.SendCustomQuestionCallback);
 
+    public static BotCallbackButton FoundCustomQuestion => new(
+        "Нашли нужный ответ?",
+        CallbackStrings.FoundCustomQuestionCallback);
+
+    public static BotCallbackButton OneMoreCustomQuestion =>
+        InternalAskCustomQuestion("Задать ещё один вопрос");
+
     public static BotCallbackButton ExpandCustomQuestion =>
         InternalAskCustomQuestion("Дополнить вопрос");
 

@@ -134,12 +134,18 @@ public static class BotMenus
                 .AppendRow()
                 .Append(BotButtons.CustomQuestionSection(pair.Value.Title, pair.Key));
 
+        keyboardBuilder
+            .AppendRow()
+            .Append(BotButtons.EllipsisJustAnswer);
+
         if (withSendButton)
             keyboardBuilder
                 .AppendRow()
-                .Append(BotButtons.EllipsisJustAnswer)
-                .AppendRow()
                 .Append(BotButtons.SendCustomQuestion);
+
+        keyboardBuilder
+            .AppendRow()
+            .Append(BotButtons.FoundCustomQuestion);
 
         return new BotMenu(
             """
@@ -158,6 +164,18 @@ public static class BotMenus
         """,
         new BotKeyboardBuilder()
             .Append(BotButtons.ExpandCustomQuestion)
+            .Build());
+
+    public static BotMenu FoundCustomQuestion => new(
+        """
+        <b>Рад что смог вам помочь!</b>
+
+        Если у вас возникнут ещё вопросы — обращайтесь!
+        """,
+        new BotKeyboardBuilder()
+            .Append(BotButtons.Start)
+            .AppendRow()
+            .Append(BotButtons.OneMoreCustomQuestion)
             .Build());
 
     public static BotMenu AnswerFromAdminGroup(string text, bool withCustomQuestionButton) => new(

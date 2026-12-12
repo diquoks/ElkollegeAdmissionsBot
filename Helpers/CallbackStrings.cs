@@ -27,6 +27,9 @@ public static class CallbackStrings
     public const string SendCustomQuestion =
         "send_custom_question";
 
+    public const string FoundCustomQuestion =
+        "found_custom_question";
+
     public const string BlockUser =
         "block_user";
 
@@ -53,6 +56,9 @@ public static class CallbackStrings
 
     public static string SendCustomQuestionCallback =>
         BuildCallback(SendCustomQuestion);
+
+    public static string FoundCustomQuestionCallback =>
+        BuildCallback(FoundCustomQuestion);
 
     public static string BlockUserCallback(long targetUserId, BotMessengerType messengerType) =>
         BuildCallback(BlockUser, targetUserId, (int)messengerType);

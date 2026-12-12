@@ -49,6 +49,11 @@ public partial class BotHandler
                 await HandleSendCustomQuestionCallbackAsync(callbackQuery, cancellationToken);
                 break;
             }
+            case [CallbackStrings.FoundCustomQuestion]:
+            {
+                await HandleFoundCustomQuestionCallbackAsync(callbackQuery, cancellationToken);
+                break;
+            }
             case [CallbackStrings.BlockUser, var targetUserIdString, var targetMessengerTypeString]
                 when long.TryParse(targetUserIdString, out var targetUserId) &&
                      Enum.TryParse<BotMessengerType>(targetMessengerTypeString, out var targetMessengerType):
@@ -182,6 +187,16 @@ public partial class BotHandler
             chatId: callbackQuery.ChatId,
             messageId: callbackQuery.Message.LinkedMessage!.Id,
             menu: BotMenus.CustomQuestionAsked,
+            cancellationToken: cancellationToken);
+    }
+
+    private async Task HandleFoundCustomQuestionCallbackAsync(BotCallbackQuery callbackQuery,
+        CancellationToken cancellationToken = default)
+    {
+        await client.EditMessageTextAsync(
+            chatId: callbackQuery.ChatId,
+            messageId: callbackQuery.Message.Id,
+            menu: BotMenus.FoundCustomQuestion,
             cancellationToken: cancellationToken);
     }
 
