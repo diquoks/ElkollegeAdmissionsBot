@@ -13,7 +13,7 @@ public class DatabaseManager
     {
         _sqliteConnectionString = new SqliteConnectionStringBuilder
         {
-            DataSource = "Application.db",
+            DataSource = "Data/Application.db",
             DefaultTimeout = 5,
             ForeignKeys = true
         }.ToString();

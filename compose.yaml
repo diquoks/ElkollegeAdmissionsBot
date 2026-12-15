@@ -4,6 +4,10 @@ services:
   elkollege-admissions-bot:
     container_name: ElkollegeAdmissionsBot
     image: elkollege-admissions-bot
+    restart: unless-stopped
     build:
       context: .
       dockerfile: Dockerfile
+    volumes:
+      - ./Data:/app/Data
+      - ./appsettings.json:/app/appsettings.json

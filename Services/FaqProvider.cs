@@ -1,6 +1,5 @@
 using System.Text.RegularExpressions;
 using ElkollegeAdmissionsBot.Models.FAQ;
-using Microsoft.Extensions.Options;
 using YamlDotNet.Serialization;
 using YamlDotNet.Serialization.NamingConventions;
 
@@ -10,14 +9,14 @@ public partial class FaqProvider
 {
     public FrequentlyAskedQuestions Faq { get; }
 
-    public FaqProvider(IOptions<AssetsOptions> options)
+    public FaqProvider()
     {
         var deserializer = new DeserializerBuilder()
             .WithNamingConvention(UnderscoredNamingConvention.Instance)
             .Build();
 
         Faq = deserializer.Deserialize<FrequentlyAskedQuestions>(
-            File.ReadAllText(options.Value.FrequentlyAskedQuestionsPath));
+            File.ReadAllText("Data/FrequentlyAskedQuestions.yaml"));
     }
 
     public IReadOnlyDictionary<string, FrequentlyAskedSection> FindMatchingSections(string input)

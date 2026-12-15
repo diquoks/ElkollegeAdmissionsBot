@@ -10,7 +10,6 @@ public static class Program
     {
         var builder = Host.CreateApplicationBuilder(args);
         builder.Services
-            .Configure<AssetsOptions>(builder.Configuration.GetSection(AssetsOptions.SectionKey))
             .Configure<MaxBotClientOptions>(builder.Configuration.GetSection(MaxBotClientOptions.SectionKey))
             .Configure<TelegramBotClientOptions>(builder.Configuration.GetSection(TelegramBotClientOptions.SectionKey));
         builder.Services

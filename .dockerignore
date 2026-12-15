@@ -23,3 +23,8 @@
 **/values.dev.yaml
 LICENSE
 README.md
+
+**/Data/
+**/appsettings.json
+**/appsettings.Development.json
+**/*.sln.DotSettings.user
