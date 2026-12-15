@@ -25,7 +25,7 @@ public partial class BotHandler
             }
             default:
             {
-                await HandleDefaultMessageAsync(message, cancellationToken);
+                await HandleUnexpectedMessageAsync(message, cancellationToken);
                 break;
             }
         }
@@ -66,7 +66,7 @@ public partial class BotHandler
             cancellationToken: cancellationToken);
     }
 
-    private async Task HandleDefaultMessageAsync(BotMessage message,
+    private async Task HandleUnexpectedMessageAsync(BotMessage message,
         CancellationToken cancellationToken = default)
     {
         if (!interconnectionService.IsInAdminGroup(message) || message.LinkedMessage?.Id is null)
@@ -74,7 +74,8 @@ public partial class BotHandler
             await client.SendReplyAsync(
                 chatId: message.ChatId,
                 messageId: message.Id,
-                menu: BotMenus.Default,
+                menu: BotMenus.Default(
+                    isFromCommand: false),
                 cancellationToken: cancellationToken);
             return;
         }
@@ -84,7 +85,14 @@ public partial class BotHandler
             cancellationToken: cancellationToken);
 
         if (databaseMessage is null)
+        {
+            await client.SendReplyAsync(
+                chatId: message.ChatId,
+                messageId: message.Id,
+                menu: BotMenus.AnswerCannotBeSent,
+                cancellationToken: cancellationToken);
             return;
+        }
 
         var targetState = await databaseManager.GetStateAsync(
             userId: databaseMessage.OriginalFromId,
@@ -95,7 +103,7 @@ public partial class BotHandler
             databaseMessage: databaseMessage,
             menu: BotMenus.AnswerFromAdminGroup(
                 text: message.Text,
-                withCustomQuestionButton: !(interconnectionService.IsInAdminGroup(message) || targetState.IsBlocked)),
+                withCustomQuestionButton: !targetState.IsBlocked),
             cancellationToken: cancellationToken);
     }
 }

@@ -55,7 +55,8 @@ public partial class BotHandler
                 break;
             }
             case [CallbackStrings.BlockUser, var targetUserIdString, var targetMessengerTypeString]
-                when long.TryParse(targetUserIdString, out var targetUserId) &&
+                when interconnectionService.IsInAdminGroup(callbackQuery) &&
+                     long.TryParse(targetUserIdString, out var targetUserId) &&
                      Enum.TryParse<BotMessengerType>(targetMessengerTypeString, out var targetMessengerType):
             {
                 await HandleBlockUserCallbackAsync(callbackQuery, targetUserId, targetMessengerType, cancellationToken);
@@ -141,8 +142,9 @@ public partial class BotHandler
 
         state.Type = StateType.CustomQuestion;
 
-        await client.SendMessageAsync(
+        await client.EditMessageTextAsync(
             chatId: callbackQuery.ChatId,
+            messageId: callbackQuery.Message.Id,
             menu: BotMenus.AskCustomQuestion,
             cancellationToken: cancellationToken);
 
@@ -213,7 +215,7 @@ public partial class BotHandler
             await client.SendReplyAsync(
                 chatId: callbackQuery.ChatId,
                 messageId: callbackQuery.Message.Id,
-                menu: BotMenus.UserAlreadyBlocked(callbackQuery.From),
+                menu: BotMenus.UserAlreadyBlocked(targetUserId, callbackQuery.From),
                 cancellationToken: cancellationToken);
             return;
         }
@@ -223,7 +225,7 @@ public partial class BotHandler
         await client.SendReplyAsync(
             chatId: callbackQuery.ChatId,
             messageId: callbackQuery.Message.Id,
-            menu: BotMenus.UserBlockedSuccessfully(callbackQuery.From),
+            menu: BotMenus.UserBlockedSuccessfully(targetUserId, callbackQuery.From),
             cancellationToken: cancellationToken);
 
         await databaseManager.UpsertStateAsync(

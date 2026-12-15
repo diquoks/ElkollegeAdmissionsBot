@@ -75,6 +75,19 @@ public class DatabaseManager
             cancellationToken: cancellationToken);
     }
 
+    public async Task<IReadOnlyDictionary<BotMessengerType, int>> GetStatesCountAsync(
+        CancellationToken cancellationToken = default)
+    {
+        await using var connection = new SqliteConnection(_sqliteConnectionString);
+
+        var rows = await connection.QueryAsync<(BotMessengerType BotMessengerType, int Count)>(
+            new CommandDefinition(
+                "SELECT MessengerType, COUNT(*) FROM states GROUP BY MessengerType;",
+                cancellationToken: cancellationToken));
+
+        return rows.ToDictionary(row => row.BotMessengerType, row => row.Count);
+    }
+
     public async Task InsertMessageAsync(DatabaseMessage message, CancellationToken cancellationToken = default)
     {
         await using var connection = new SqliteConnection(_sqliteConnectionString);

@@ -5,13 +5,13 @@ namespace ElkollegeAdmissionsBot.Helpers;
 
 public static class BotMenus
 {
-    public static BotMenu Default => new(
-        """
-        <b>Извините, я не могу ответить на это сообщение.</b>
+    public static BotMenu Default(bool isFromCommand) => new(
+        $"""
+         <b>Извините, я не могу ответить на {(isFromCommand ? "эту команду" : "это сообщение")}.</b>
 
-        Вы можете поискать ответ на свой вопрос в <b>главном меню</b>, или <b>написать сообщение</b> для приёмной комиссии.
-        Воспользуйтесь кнопками ниже:
-        """,
+         Вы можете поискать ответ на свой вопрос в <b>главном меню</b>, или <b>написать сообщение</b> для приёмной комиссии.
+         Воспользуйтесь кнопками ниже:
+         """,
         new BotKeyboardBuilder()
             .Append(BotButtons.Start)
             .AppendRow()
@@ -48,6 +48,13 @@ public static class BotMenus
              """,
             keyboardBuilder.Build());
     }
+
+    public static BotMenu Status(IReadOnlyDictionary<BotMessengerType, int> usersCount) => new(
+        $"""
+         <b>Количество пользователей:</b>
+
+         {string.Join('\n', Enum.GetValues<BotMessengerType>().Select(type => $"• {type}: {usersCount.GetValueOrDefault(type)}"))}
+         """);
 
     public static BotMenu Topic(FrequentlyAskedTopic faqTopic, string faqTopicKey,
         IReadOnlyDictionary<string, FrequentlyAskedSection> faqSections)
@@ -178,6 +185,13 @@ public static class BotMenus
             .Append(BotButtons.OneMoreCustomQuestion)
             .Build());
 
+    public static BotMenu AnswerCannotBeSent => new(
+        """
+        <b>Ответ не может быть отправлен!</b>
+
+        Исходное сообщение не найдено.
+        """);
+
     public static BotMenu AnswerFromAdminGroup(string text, bool withCustomQuestionButton) => new(
         $"""
          <b>Ответ от приёмной комиссии:</b>
@@ -195,18 +209,29 @@ public static class BotMenus
          <b>Новое сообщение из {message.MessengerType}:</b>
 
          «{message.Text}»
-         Отправитель: {SenderReadableInfo(message.From)}
+         {ReadableSenderInfo(message.From)}
          """,
         new BotKeyboardBuilder()
             .Append(BotButtons.BlockUser(message.From.Id, message.MessengerType))
             .Build());
 
-    public static BotMenu UserBlockedSuccessfully(BotUser user) => new(
-        $"<b>{SenderReadableInfo(user)} заблокирован!</b>");
+    public static BotMenu UserBlockedSuccessfully(long targetUserId, BotUser sender) => new(
+        $"""
+         <b>{ReadableUserId(targetUserId)} заблокирован!</b>
 
-    public static BotMenu UserAlreadyBlocked(BotUser user) => new(
-        $"<b>{SenderReadableInfo(user)} уже заблокирован!</b>");
+         {ReadableSenderInfo(sender)}
+         """);
 
-    private static string SenderReadableInfo(BotUser sender) =>
-        $"{sender.FullName} (<pre>{sender.Id}</pre>)";
+    public static BotMenu UserAlreadyBlocked(long targetUserId, BotUser sender) => new(
+        $"""
+         <b>{ReadableUserId(targetUserId)} уже заблокирован!</b>
+
+         {ReadableSenderInfo(sender)}
+         """);
+
+    private static string ReadableSenderInfo(BotUser sender) =>
+        $"Отправитель: {sender.FullName} ({ReadableUserId(sender.Id)})";
+
+    private static string ReadableUserId(long userId) =>
+        $"<pre>{userId}</pre>";
 }
