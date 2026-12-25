@@ -2,18 +2,12 @@
 USER $APP_UID
 WORKDIR /app
 
-FROM mcr.microsoft.com/dotnet/sdk:11.0 AS build
-ARG BUILD_CONFIGURATION=Release
+FROM mcr.microsoft.com/dotnet/sdk:11.0 AS publish
 WORKDIR /src
 COPY ["ElkollegeAdmissionsBot.csproj", "./"]
 RUN dotnet restore "ElkollegeAdmissionsBot.csproj"
 COPY . .
-WORKDIR "/src/"
-RUN dotnet build "./ElkollegeAdmissionsBot.csproj" -c $BUILD_CONFIGURATION -o /app/build
-
-FROM build AS publish
-ARG BUILD_CONFIGURATION=Release
-RUN dotnet publish "./ElkollegeAdmissionsBot.csproj" -c $BUILD_CONFIGURATION -o /app/publish /p:UseAppHost=false
+RUN dotnet publish "./ElkollegeAdmissionsBot.csproj" -c Release -o /app/publish /p:UseAppHost=false --no-restore
 
 FROM base AS final
 WORKDIR /app
