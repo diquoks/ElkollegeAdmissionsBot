@@ -4,7 +4,7 @@ public abstract class BotWorker(ILogger logger, IBot bot) : BackgroundService
 {
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        logger.LogInformation("Worker started.");
+        logger.LogInformation("Worker is starting...");
 
         await bot.PrepareAsync(stoppingToken);
     }

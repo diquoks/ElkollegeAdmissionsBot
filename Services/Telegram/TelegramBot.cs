@@ -61,25 +61,6 @@ public class TelegramBot(
         await _handler.OnCallbackQueryAsync(BotCallbackQuery.FromTelegram(callbackQuery), cancellationToken);
     }
 
-    // ReSharper disable once AsyncMethodWithoutAwait
-    protected override async Task OnExceptionAsync(Exception exp, CancellationToken cancellationToken = default)
-    {
-        switch (exp)
-        {
-            case OperationCanceledException:
-            {
-                cancellationToken.ThrowIfCancellationRequested();
-
-                logger.LogWarning(exp, "Request timed out.");
-
-                break;
-            }
-            default:
-            {
-                logger.LogError(exp, "An exception occurred.");
-
-                break;
-            }
-        }
-    }
+    protected override async Task OnExceptionAsync(Exception exp, CancellationToken cancellationToken = default) =>
+        await _handler.OnExceptionAsync(exp, cancellationToken);
 }

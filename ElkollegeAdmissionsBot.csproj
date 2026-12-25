@@ -3,7 +3,7 @@
         <TargetFramework>net11.0</TargetFramework>
         <Nullable>enable</Nullable>
         <ImplicitUsings>enable</ImplicitUsings>
-        <Features>runtime-async=on</Features>
+        <Features>$(Features);runtime-async=on</Features>
         <UserSecretsId>dotnet-ElkollegeAdmissionsBot-4718bd31-417d-4405-8e32-f2e519aa5883</UserSecretsId>
         <NoDefaultLaunchSettingsFile>True</NoDefaultLaunchSettingsFile>
         <DockerDefaultTargetOS>Linux</DockerDefaultTargetOS>
@@ -15,8 +15,8 @@
         <PackageReference Include="MaxMessenger.Bot" Version="0.8.0-alpha" />
         <PackageReference Include="Microsoft.Data.Sqlite" Version="11.0.1" />
         <PackageReference Include="Microsoft.Extensions.Hosting" Version="11.0.1" />
-        <PackageReference Include="Telegram.BotAPI" Version="10.5.1" />
-        <PackageReference Include="Telegram.BotAPI.Extensions" Version="0.8.2" />
-        <PackageReference Include="YamlDotNet" Version="18.1.1" />
+        <PackageReference Include="Telegram.BotAPI" Version="10.5.3" />
+        <PackageReference Include="Telegram.BotAPI.Extensions" Version="0.9.0" />
+        <PackageReference Include="YamlDotNet" Version="18.1.2" />
     </ItemGroup>
 </Project>
